@@ -1,0 +1,2942 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>This Is Me — Autobiography Flipbook | Joaquín Abdiel Núñez Mejía</title>
+<meta name="description" content="Interactive GSAP editorial autobiography flipbook by Joaquín Abdiel Núñez Mejía — Academic Writing, CEUTEC 2026." />
+
+<!-- Editorial Google Fonts (graceful system serif/sans fallback if offline) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=JetBrains+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+<!-- GSAP 3.13 + Official Free Plugins -->
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/CustomEase.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/Observer.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.13.0/dist/SplitText.min.js"></script>
+
+<style>
+  :root {
+    --bg-a: #161d2b;
+    --bg-b: #0b0f17;
+    --glow: rgba(212, 175, 106, 0.16);
+    --accent: #d4af6a;
+    --accent-crimson: #b52b3b;
+
+    --navy: #142238;
+    --navy-deep: #0c1524;
+    --paper: #faf6ee;
+    --paper-warm: #f3ecde;
+    --ink: #1e1c19;
+    --ink-muted: #5a5347;
+    --ink-faint: #8b8273;
+    --rule: #ddd2be;
+
+    --hud-text: #f3ede2;
+    --hud-muted: rgba(243, 237, 226, 0.62);
+    --hud-border: rgba(243, 237, 226, 0.14);
+    --hud-glass: rgba(16, 20, 29, 0.62);
+
+    --page-w: 472px;
+    --page-h: 644px;
+    --radius: 6px;
+
+    --display: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --serif: "Newsreader", Georgia, "Palatino Linotype", serif;
+    --sans: "Plus Jakarta Sans", "Segoe UI", -apple-system, BlinkMacSystemFont, sans-serif;
+    --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+  }
+
+  html, body {
+    height: 100%;
+    width: 100%;
+    overflow-x: hidden;
+    font-family: var(--sans);
+    color: var(--ink);
+    background-color: var(--bg-b);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: space-between;
+    min-height: 100vh;
+    padding: 18px 24px 18px;
+    gap: 10px;
+    user-select: none;
+    background:
+      radial-gradient(ellipse 85% 65% at 50% 35%, var(--bg-a) 0%, var(--bg-b) 78%);
+  }
+
+  /* Subtle editorial grain overlay */
+  .grain-overlay {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 1;
+    opacity: 0.045;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  /* Ambient GSAP cursor gallery spotlight */
+  .cursor-glow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 560px;
+    height: 560px;
+    margin-left: -280px;
+    margin-top: -280px;
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--glow) 0%, transparent 66%);
+    pointer-events: none;
+    z-index: 2;
+    will-change: transform;
+    opacity: 0.85;
+  }
+
+  /* Top hairline reading progress bar */
+  .progress-track {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(255, 255, 255, 0.08);
+    z-index: 900;
+  }
+
+  .progress-fill {
+    height: 100%;
+    width: 100%;
+    background: linear-gradient(90deg, var(--accent), #f0d79c);
+    transform-origin: left center;
+    transform: scaleX(0);
+    will-change: transform;
+  }
+
+  /* ================= TOP EDITORIAL HUD ================= */
+  .top-hud {
+    position: relative;
+    z-index: 20;
+    width: 100%;
+    max-width: 1120px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    color: var(--hud-text);
+  }
+
+  .hud-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-width: 0;
+  }
+
+  .monogram {
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 106, 0.48);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--display);
+    font-size: 16px;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--accent);
+    flex-shrink: 0;
+    background: rgba(212, 175, 106, 0.08);
+  }
+
+  .hud-title-block {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  .hud-book-name {
+    font-family: var(--display);
+    font-size: 18px;
+    font-weight: 600;
+    letter-spacing: 0.02em;
+    line-height: 1.05;
+    color: var(--hud-text);
+    white-space: nowrap;
+  }
+
+  .hud-live-ticker {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--hud-muted);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .hud-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  .hud-btn {
+    border: 1px solid var(--hud-border);
+    background: var(--hud-glass);
+    color: var(--hud-text);
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    padding: 7px 13px;
+    border-radius: 999px;
+    cursor: pointer;
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    transition: border-color 0.2s ease, background 0.2s ease, color 0.2s ease, transform 0.16s ease;
+  }
+
+  .hud-btn:hover {
+    border-color: var(--accent);
+    color: #ffffff;
+    transform: translateY(-1px);
+  }
+
+  .hud-btn.primary {
+    background: rgba(212, 175, 106, 0.16);
+    border-color: rgba(212, 175, 106, 0.55);
+    color: #f6e2b3;
+  }
+
+  .hud-btn.primary:hover {
+    background: var(--accent);
+    color: #11151f;
+  }
+
+  /* ================= BOOK STAGE ================= */
+  .stage-wrap {
+    position: relative;
+    z-index: 10;
+    width: 100%;
+    flex: 1 1 auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 0;
+  }
+
+  .book-scaler {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transform-origin: center center;
+    will-change: transform;
+  }
+
+  .book-tilt {
+    transform-style: preserve-3d;
+    will-change: transform;
+  }
+
+  .book-stage {
+    position: relative;
+    width: calc(var(--page-w) * 2);
+    height: var(--page-h);
+    perspective: 2600px;
+    will-change: transform;
+  }
+
+  /* Deep museum plinth shadow under the book */
+  .book-shadow {
+    position: absolute;
+    top: 18px;
+    bottom: -22px;
+    left: 14px;
+    right: 14px;
+    border-radius: 14px;
+    background: rgba(0, 0, 0, 0.58);
+    filter: blur(32px);
+    pointer-events: none;
+    transition: left 0.6s ease, right 0.6s ease, opacity 0.4s ease;
+  }
+
+  .book-stage.closed-front .book-shadow {
+    left: calc(var(--page-w) + 14px);
+    right: 8px;
+  }
+
+  .book-stage.closed-back .book-shadow {
+    left: 8px;
+    right: calc(var(--page-w) + 14px);
+  }
+
+  /* Stacked paper edge thickness illusion */
+  .page-edges-right,
+  .page-edges-left {
+    position: absolute;
+    top: 5px;
+    bottom: 5px;
+    width: 10px;
+    pointer-events: none;
+    z-index: 4;
+    opacity: 0;
+    transition: opacity 0.45s ease;
+  }
+
+  .page-edges-right {
+    right: -7px;
+    border-radius: 0 3px 3px 0;
+    background: repeating-linear-gradient(
+      to right,
+      #e6decb 0px,
+      #e6decb 1px,
+      #cfc5b0 1px,
+      #cfc5b0 2px
+    );
+    box-shadow: 2px 0 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .page-edges-left {
+    left: -7px;
+    border-radius: 3px 0 0 3px;
+    background: repeating-linear-gradient(
+      to left,
+      #e6decb 0px,
+      #e6decb 1px,
+      #cfc5b0 1px,
+      #cfc5b0 2px
+    );
+    box-shadow: -2px 0 8px rgba(0, 0, 0, 0.35);
+  }
+
+  .book-stage.is-open .page-edges-right,
+  .book-stage.is-open .page-edges-left {
+    opacity: 1;
+  }
+
+  /* Center binding spine crease */
+  .book-spine-glow {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 34px;
+    transform: translateX(-50%);
+    background: linear-gradient(
+      to right,
+      rgba(12, 10, 8, 0) 0%,
+      rgba(12, 10, 8, 0.16) 46%,
+      rgba(12, 10, 8, 0.28) 50%,
+      rgba(12, 10, 8, 0.14) 54%,
+      rgba(12, 10, 8, 0) 100%
+    );
+    pointer-events: none;
+    z-index: 450;
+    opacity: 0;
+    transition: opacity 0.4s ease;
+  }
+
+  .book-stage.is-open .book-spine-glow {
+    opacity: 1;
+  }
+
+  /* ================= DOUBLE-SIDED SHEET (GSAP DRIVEN) ================= */
+  .sheet {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: var(--page-w);
+    height: var(--page-h);
+    transform-origin: left center;
+    transform-style: preserve-3d;
+    cursor: grab;
+    pointer-events: none;
+    will-change: transform;
+  }
+
+  .sheet.is-top-right,
+  .sheet.is-top-left,
+  .sheet.dragging {
+    pointer-events: auto;
+  }
+
+  .sheet.dragging {
+    cursor: grabbing;
+  }
+
+  /* Strict 3D hit-test isolation so hidden faces never occlude clicks */
+  .sheet:not(.is-top-right):not(.is-top-left):not(.dragging),
+  .sheet:not(.is-top-right):not(.is-top-left):not(.dragging) *,
+  .sheet.flipped .face.front,
+  .sheet.flipped .face.front *,
+  .sheet:not(.flipped) .face.back,
+  .sheet:not(.flipped) .face.back * {
+    pointer-events: none !important;
+  }
+
+  .face {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    background: var(--paper);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .face.front {
+    transform: translateZ(0.6px);
+    border-radius: 0 var(--radius) var(--radius) 0;
+    box-shadow:
+      inset 16px 0 26px -14px rgba(24, 18, 10, 0.24),
+      inset -1px 0 0 rgba(160, 145, 120, 0.35),
+      2px 0 10px rgba(0, 0, 0, 0.14);
+  }
+
+  .face.back {
+    transform: rotateY(180deg) translateZ(0.6px);
+    border-radius: var(--radius) 0 0 var(--radius);
+    box-shadow:
+      inset -16px 0 26px -14px rgba(24, 18, 10, 0.24),
+      inset 1px 0 0 rgba(160, 145, 120, 0.35),
+      -2px 0 10px rgba(0, 0, 0, 0.14);
+  }
+
+  .face.paper-face::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background:
+      radial-gradient(circle at 22% 14%, rgba(255, 255, 255, 0.65), transparent 58%),
+      linear-gradient(180deg, rgba(205, 190, 162, 0.11) 0%, transparent 11%, transparent 89%, rgba(205, 190, 162, 0.14) 100%);
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .turn-shade {
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    z-index: 20;
+    opacity: 0;
+  }
+
+  .face.front .turn-shade {
+    background: linear-gradient(to left, rgba(10, 8, 5, 0.28), rgba(10, 8, 5, 0.06) 42%, transparent 78%);
+  }
+
+  .face.back .turn-shade {
+    background: linear-gradient(to right, rgba(10, 8, 5, 0.28), rgba(10, 8, 5, 0.06) 42%, transparent 78%);
+  }
+
+  /* Tactile dog-ear page corner */
+  .corner-cue {
+    position: absolute;
+    bottom: 0;
+    width: 52px;
+    height: 52px;
+    z-index: 25;
+    cursor: pointer;
+    transition: width 0.25s cubic-bezier(0.22, 1, 0.36, 1), height 0.25s cubic-bezier(0.22, 1, 0.36, 1), background 0.25s ease;
+  }
+
+  .face.front .corner-cue {
+    right: 0;
+    background: linear-gradient(315deg, rgba(175, 158, 130, 0.28) 0%, rgba(242, 234, 218, 0.55) 26%, transparent 29%);
+  }
+
+  .face.front .corner-cue:hover {
+    width: 74px;
+    height: 74px;
+    background: linear-gradient(315deg, rgba(145, 128, 100, 0.45) 0%, #ede3cf 32%, #fffdf8 35%, rgba(0, 0, 0, 0.16) 38%, transparent 42%);
+  }
+
+  .face.back .corner-cue {
+    left: 0;
+    background: linear-gradient(45deg, rgba(175, 158, 130, 0.28) 0%, rgba(242, 234, 218, 0.55) 26%, transparent 29%);
+  }
+
+  .face.back .corner-cue:hover {
+    width: 74px;
+    height: 74px;
+    background: linear-gradient(45deg, rgba(145, 128, 100, 0.45) 0%, #ede3cf 32%, #fffdf8 35%, rgba(0, 0, 0, 0.16) 38%, transparent 42%);
+  }
+
+  /* ================= MONOGRAPH HARDCOVER ================= */
+  .cover-front,
+  .cover-back {
+    flex: 1 1 auto;
+    width: 100%;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    color: #f8f2e6;
+    overflow: hidden;
+  }
+
+  .cover-front {
+    background:
+      radial-gradient(circle at 80% 16%, rgba(212, 175, 106, 0.22), transparent 44%),
+      radial-gradient(circle at 20% 88%, rgba(181, 43, 59, 0.16), transparent 48%),
+      linear-gradient(155deg, #1b2d4a 0%, var(--navy) 46%, var(--navy-deep) 100%);
+    padding: 36px 38px 34px 48px;
+  }
+
+  .cover-front::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 0;
+    width: 22px;
+    background: linear-gradient(to right, rgba(0, 0, 0, 0.48), rgba(255, 255, 255, 0.08) 54%, rgba(0, 0, 0, 0.26));
+    pointer-events: none;
+  }
+
+  .cover-back {
+    background:
+      radial-gradient(circle at 22% 82%, rgba(212, 175, 106, 0.18), transparent 48%),
+      linear-gradient(205deg, #1b2d4a 0%, var(--navy) 50%, var(--navy-deep) 100%);
+    padding: 44px 48px 40px 38px;
+    text-align: center;
+  }
+
+  .cover-back::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: 0;
+    width: 22px;
+    background: linear-gradient(to left, rgba(0, 0, 0, 0.48), rgba(255, 255, 255, 0.08) 54%, rgba(0, 0, 0, 0.26));
+    pointer-events: none;
+  }
+
+  .cover-frame {
+    position: absolute;
+    inset: 18px 18px 18px 32px;
+    border: 1px solid rgba(212, 175, 106, 0.42);
+    border-radius: 2px;
+    pointer-events: none;
+  }
+
+  .cover-frame::after {
+    content: "";
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(212, 175, 106, 0.16);
+  }
+
+  .cover-back .cover-frame {
+    inset: 18px 32px 18px 18px;
+  }
+
+  .cover-top {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 6px;
+  }
+
+  .cover-tag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: #e6cb93;
+  }
+
+  .cover-edition {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    padding: 4px 8px;
+    border: 1px solid rgba(212, 175, 106, 0.42);
+    color: #e6cb93;
+  }
+
+  .cover-center {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding: 8px 6px;
+  }
+
+  .cover-emblem {
+    width: 74px;
+    height: 74px;
+    margin: 0 auto 22px;
+    border-radius: 50%;
+    border: 1px solid rgba(212, 175, 106, 0.48);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: rgba(212, 175, 106, 0.06);
+  }
+
+  .cover-title {
+    font-family: var(--display);
+    font-size: 64px;
+    font-weight: 600;
+    font-style: italic;
+    line-height: 0.96;
+    letter-spacing: -0.01em;
+    color: #fffaf0;
+    text-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+  }
+
+  .cover-rule {
+    width: 84px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin: 20px auto 16px;
+    transform-origin: center center;
+  }
+
+  .cover-subtitle {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 15.5px;
+    color: #e6cb93;
+    letter-spacing: 0.03em;
+  }
+
+  .cover-coords {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.18em;
+    color: rgba(248, 242, 230, 0.45);
+  }
+
+  .cover-bottom {
+    position: relative;
+    z-index: 2;
+    text-align: center;
+    padding-bottom: 4px;
+  }
+
+  .cover-by {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.24em;
+    text-transform: uppercase;
+    color: rgba(248, 242, 230, 0.56);
+    margin-bottom: 6px;
+  }
+
+  .cover-author {
+    font-family: var(--display);
+    font-size: 25px;
+    font-weight: 600;
+    color: #fffaf0;
+    letter-spacing: 0.03em;
+  }
+
+  .cover-meta {
+    margin-top: 10px;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: rgba(248, 242, 230, 0.52);
+    letter-spacing: 0.09em;
+  }
+
+  .cover-cta {
+    margin-top: 14px;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: #e6cb93;
+    padding: 5px 12px;
+    border-radius: 999px;
+    border: 1px solid rgba(212, 175, 106, 0.34);
+    background: rgba(212, 175, 106, 0.08);
+  }
+
+  .back-quote {
+    position: relative;
+    z-index: 2;
+    font-family: var(--display);
+    font-style: italic;
+    font-size: 23px;
+    line-height: 1.48;
+    color: #f6efe2;
+    padding: 0 12px;
+  }
+
+  .back-quote-mark {
+    font-family: var(--display);
+    font-size: 58px;
+    line-height: 0.5;
+    color: var(--accent);
+    display: block;
+    margin-bottom: 16px;
+    opacity: 0.8;
+  }
+
+  /* ================= INTERIOR EDITORIAL PAGES ================= */
+  .page-inner {
+    position: relative;
+    z-index: 2;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    padding: 24px 34px 20px;
+    height: 100%;
+  }
+
+  .running-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding-bottom: 8px;
+    border-bottom: 1px solid var(--rule);
+    margin-bottom: 15px;
+    flex-shrink: 0;
+  }
+
+  .page-foot {
+    margin-top: auto;
+    padding-top: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.12em;
+    color: var(--ink-faint);
+    flex-shrink: 0;
+  }
+
+  /* Colophon / Academic details */
+  .colophon-wrap {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding: 4px 4px;
+  }
+
+  .colophon-badge {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-crimson);
+    margin-bottom: 8px;
+  }
+
+  .colophon-title {
+    font-family: var(--display);
+    font-size: 38px;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--navy);
+    line-height: 1.05;
+    margin-bottom: 4px;
+  }
+
+  .colophon-sub {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14px;
+    color: var(--ink-muted);
+    margin-bottom: 22px;
+  }
+
+  .meta-card {
+    border-top: 1.5px solid var(--navy);
+    border-bottom: 1px solid var(--rule);
+    padding: 14px 0;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .meta-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+    border-bottom: 1px dotted #dfd5c2;
+    padding-bottom: 7px;
+  }
+
+  .meta-row:last-child {
+    border-bottom: none;
+    padding-bottom: 0;
+  }
+
+  .meta-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+  }
+
+  .meta-value {
+    font-family: var(--sans);
+    font-size: 12.8px;
+    font-weight: 600;
+    color: var(--ink);
+    text-align: right;
+  }
+
+  .colophon-note {
+    margin-top: 20px;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 13px;
+    line-height: 1.62;
+    color: var(--ink-muted);
+    text-align: center;
+  }
+
+  /* Table of Contents */
+  .toc-title {
+    font-family: var(--display);
+    font-size: 30px;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--navy);
+    text-align: center;
+    line-height: 1.05;
+    margin-bottom: 3px;
+  }
+
+  .toc-sub {
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 9.5px;
+    color: var(--ink-faint);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+
+  .toc-list {
+    display: flex;
+    flex-direction: column;
+    gap: 1.5px;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .toc-part {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent-crimson);
+    margin-top: 8px;
+    margin-bottom: 2px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    cursor: pointer;
+    padding: 2px 5px;
+    border-radius: 4px;
+    transition: background 0.16s ease;
+  }
+
+  .toc-part:first-child {
+    margin-top: 0;
+  }
+
+  .toc-part:hover {
+    background: rgba(181, 43, 59, 0.08);
+  }
+
+  .toc-item {
+    display: flex;
+    align-items: baseline;
+    gap: 6px;
+    padding: 3px 6px;
+    border-radius: 4px;
+    cursor: pointer;
+    font-family: var(--serif);
+    font-size: 12.6px;
+    color: var(--ink);
+    transition: background 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    border: none;
+    background: transparent;
+    width: 100%;
+    text-align: left;
+  }
+
+  .toc-item:hover {
+    background: rgba(20, 34, 56, 0.08);
+    color: var(--navy);
+    transform: translateX(3px);
+  }
+
+  .toc-dots {
+    flex: 1;
+    border-bottom: 1px dotted #cbbda4;
+    margin: 0 4px;
+    min-width: 10px;
+  }
+
+  .toc-pg {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--ink-faint);
+  }
+
+  .toc-quiz {
+    margin-top: 8px;
+    padding: 6.5px 10px;
+    background: rgba(20, 34, 56, 0.06);
+    border: 1px solid rgba(20, 34, 56, 0.16);
+    border-radius: 5px;
+    font-family: var(--sans);
+    font-weight: 600;
+    font-size: 12px;
+    color: var(--navy);
+  }
+
+  .toc-quiz:hover {
+    background: rgba(20, 34, 56, 0.13);
+    transform: none;
+  }
+
+  /* Editorial Magazine Part Divider */
+  .part-divider {
+    position: relative;
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 14px 12px;
+  }
+
+  .part-watermark {
+    position: absolute;
+    font-family: var(--display);
+    font-size: 210px;
+    font-weight: 700;
+    font-style: italic;
+    color: rgba(20, 34, 56, 0.055);
+    line-height: 1;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .part-num {
+    position: relative;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    font-weight: 600;
+    letter-spacing: 0.28em;
+    text-transform: uppercase;
+    color: var(--accent-crimson);
+    margin-bottom: 12px;
+  }
+
+  .part-heading {
+    position: relative;
+    font-family: var(--display);
+    font-size: 46px;
+    font-weight: 600;
+    font-style: italic;
+    color: var(--navy);
+    line-height: 1.06;
+    margin-bottom: 18px;
+  }
+
+  .part-ornament {
+    position: relative;
+    width: 96px;
+    height: 1px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    margin-bottom: 22px;
+    transform-origin: center center;
+  }
+
+  .part-epigraph {
+    position: relative;
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 14.8px;
+    line-height: 1.72;
+    color: var(--ink-muted);
+    max-width: 318px;
+  }
+
+  .part-chapters-hint {
+    position: relative;
+    margin-top: 26px;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--ink-faint);
+    padding: 4px 10px;
+    border: 1px solid var(--rule);
+    border-radius: 999px;
+  }
+
+  /* Chapter Pages */
+  .chapter-kicker {
+    font-family: var(--mono);
+    font-size: 10px;
+    font-weight: 600;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--accent-crimson);
+    margin-bottom: 5px;
+  }
+
+  .chapter-title {
+    font-family: var(--display);
+    font-size: 27px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.12;
+    margin-bottom: 11px;
+  }
+
+  .chapter-divider {
+    width: 48px;
+    height: 1.5px;
+    background: var(--accent);
+    margin-bottom: 14px;
+    transform-origin: left center;
+  }
+
+  .chapter-body {
+    font-family: var(--serif);
+    font-size: 14.5px;
+    line-height: 1.66;
+    color: #24211c;
+    text-align: justify;
+    hyphens: auto;
+    user-select: text;
+  }
+
+  .chapter-body::first-letter {
+    float: left;
+    font-family: var(--display);
+    font-size: 54px;
+    line-height: 0.78;
+    padding: 5px 10px 0 0;
+    color: var(--navy);
+    font-weight: 700;
+    font-style: italic;
+  }
+
+  /* ================= QUIZ PAGES ================= */
+  .quiz-header {
+    margin-bottom: 7px;
+    flex-shrink: 0;
+  }
+
+  .quiz-kicker {
+    font-family: var(--mono);
+    font-size: 9.5px;
+    font-weight: 600;
+    letter-spacing: 0.18em;
+    text-transform: uppercase;
+    color: var(--accent-crimson);
+    margin-bottom: 2px;
+  }
+
+  .quiz-title {
+    font-family: var(--display);
+    font-size: 24px;
+    font-weight: 700;
+    font-style: italic;
+    color: var(--navy);
+    line-height: 1.08;
+  }
+
+  .quiz-sub {
+    font-size: 11px;
+    color: var(--ink-muted);
+    margin-top: 2px;
+  }
+
+  .quiz-list {
+    display: flex;
+    flex-direction: column;
+    gap: 5.5px;
+    flex: 1;
+    overflow-y: auto;
+    padding-right: 2px;
+  }
+
+  .q-card {
+    background: rgba(255, 255, 255, 0.76);
+    border: 1px solid #e4dbc8;
+    border-radius: 6px;
+    padding: 5.5px 9px 6px;
+    transition: border-color 0.22s ease, background 0.22s ease;
+  }
+
+  .q-card.is-correct {
+    border-color: #2f855a;
+    background: rgba(47, 133, 90, 0.08);
+  }
+
+  .q-card.is-wrong {
+    border-color: #c53030;
+    background: rgba(197, 48, 48, 0.06);
+  }
+
+  .q-card.is-missing {
+    border-color: #b7791f;
+    background: rgba(183, 121, 31, 0.08);
+  }
+
+  .q-prompt {
+    font-size: 11.4px;
+    font-weight: 700;
+    color: var(--navy);
+    line-height: 1.26;
+    margin-bottom: 4px;
+  }
+
+  .q-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 3.5px 6px;
+  }
+
+  .q-opt {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 3.5px 6px;
+    border-radius: 4px;
+    border: 1px solid #e2d8c5;
+    background: #fcfaf5;
+    font-size: 10.6px;
+    line-height: 1.18;
+    color: var(--ink);
+    cursor: pointer;
+    transition: background 0.14s ease, border-color 0.14s ease;
+  }
+
+  .q-opt:hover {
+    background: #f2eadb;
+    border-color: #bdb095;
+  }
+
+  .q-opt input {
+    accent-color: var(--navy);
+    margin: 0;
+    flex-shrink: 0;
+    cursor: pointer;
+  }
+
+  .q-opt.selected {
+    background: rgba(20, 34, 56, 0.1);
+    border-color: var(--navy);
+    font-weight: 600;
+  }
+
+  .q-opt.reveal-right {
+    background: rgba(47, 133, 90, 0.17);
+    border-color: #2f855a;
+    color: #194d34;
+    font-weight: 700;
+  }
+
+  .q-opt.reveal-wrong {
+    background: rgba(197, 48, 48, 0.14);
+    border-color: #c53030;
+    color: #8b1e1e;
+  }
+
+  .quiz-actions {
+    margin-top: 7px;
+    padding-top: 7px;
+    border-top: 1px solid var(--rule);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    flex-shrink: 0;
+  }
+
+  .quiz-btn-group {
+    display: flex;
+    gap: 6px;
+  }
+
+  .btn-check {
+    background: var(--accent-crimson);
+    color: #ffffff;
+    border: none;
+    border-radius: 5px;
+    padding: 7.5px 14px;
+    font-family: var(--sans);
+    font-size: 12px;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 3px 10px rgba(181, 43, 59, 0.28);
+    transition: background 0.18s ease, transform 0.12s ease;
+  }
+
+  .btn-check:hover {
+    background: #97202e;
+    transform: translateY(-1px);
+  }
+
+  .btn-reset {
+    background: transparent;
+    color: var(--navy);
+    border: 1px solid rgba(20, 34, 56, 0.28);
+    border-radius: 5px;
+    padding: 7px 11px;
+    font-family: var(--sans);
+    font-size: 11.5px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: background 0.16s ease;
+  }
+
+  .btn-reset:hover {
+    background: rgba(20, 34, 56, 0.08);
+  }
+
+  .quiz-result {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--navy);
+    line-height: 1.28;
+    flex: 1;
+    text-align: right;
+  }
+
+  .quiz-result .score-msg {
+    display: block;
+    font-family: var(--sans);
+    font-weight: 500;
+    font-size: 10.5px;
+    color: var(--ink-muted);
+  }
+
+  /* ================= BOTTOM GALLERY CONTROLS ================= */
+  .bottom-hud {
+    position: relative;
+    z-index: 20;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+  }
+
+  .controls-bar {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 14px;
+    padding: 7px 12px;
+    background: var(--hud-glass);
+    border: 1px solid var(--hud-border);
+    border-radius: 999px;
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+  }
+
+  .nav-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    border: 1px solid rgba(243, 237, 226, 0.2);
+    background: rgba(255, 255, 255, 0.06);
+    color: var(--hud-text);
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    padding: 8px 18px;
+    border-radius: 999px;
+    cursor: pointer;
+    transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease, opacity 0.18s ease;
+  }
+
+  .nav-btn:hover:not(:disabled) {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #10151f;
+    transform: translateY(-1px);
+  }
+
+  .nav-btn:disabled {
+    opacity: 0.3;
+    cursor: not-allowed;
+  }
+
+  .page-status {
+    min-width: 175px;
+    text-align: center;
+    font-family: var(--mono);
+    font-size: 11.5px;
+    letter-spacing: 0.06em;
+    color: var(--hud-text);
+  }
+
+  .helper-tip {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    color: var(--hud-muted);
+    text-align: center;
+  }
+
+  /* ================= FULL-SCREEN EDITORIAL INDEX OVERLAY ================= */
+  .index-overlay {
+    position: fixed;
+    inset: 0;
+    z-index: 800;
+    background: rgba(9, 12, 18, 0.92);
+    backdrop-filter: blur(18px);
+    -webkit-backdrop-filter: blur(18px);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 28px 20px;
+    visibility: hidden;
+    opacity: 0;
+  }
+
+  .index-sheet {
+    width: 100%;
+    max-width: 900px;
+    max-height: 90vh;
+    overflow-y: auto;
+    border: 1px solid rgba(212, 175, 106, 0.25);
+    border-radius: 10px;
+    background: rgba(16, 21, 31, 0.94);
+    padding: 28px 32px;
+    color: var(--hud-text);
+  }
+
+  .index-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 1px solid rgba(212, 175, 106, 0.22);
+    padding-bottom: 14px;
+    margin-bottom: 20px;
+  }
+
+  .index-head h2 {
+    font-family: var(--display);
+    font-size: 36px;
+    font-style: italic;
+    font-weight: 600;
+    color: #fffaf0;
+  }
+
+  .index-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 22px;
+  }
+
+  .index-col h3 {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  .index-link {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 10px;
+    width: 100%;
+    text-align: left;
+    background: transparent;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+    padding: 8px 4px;
+    color: rgba(243, 237, 226, 0.88);
+    font-family: var(--serif);
+    font-size: 14px;
+    cursor: pointer;
+    transition: color 0.16s ease, padding-left 0.18s ease, border-color 0.18s ease;
+  }
+
+  .index-link:hover {
+    color: var(--accent);
+    padding-left: 8px;
+    border-color: rgba(212, 175, 106, 0.4);
+  }
+
+  .index-link span:last-child {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--hud-muted);
+    flex-shrink: 0;
+  }
+
+  .index-footer-row {
+    margin-top: 20px;
+    padding-top: 14px;
+    border-top: 1px solid rgba(255, 255, 255, 0.1);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* Celebration particles layer */
+  .spark-layer {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 950;
+    overflow: hidden;
+  }
+
+  .spark {
+    position: absolute;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    will-change: transform, opacity;
+  }
+
+  /* ================= MOBILE SINGLE-PAGE MODE ================= */
+  .mobile-book {
+    display: none;
+    width: 100%;
+    max-width: 440px;
+    position: relative;
+  }
+
+  .mobile-card {
+    width: 100%;
+    min-height: 560px;
+    border-radius: 8px;
+    overflow: hidden;
+    box-shadow: 0 22px 50px rgba(0, 0, 0, 0.45);
+    background: var(--paper);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    will-change: transform, opacity;
+  }
+
+  .mobile-card .face {
+    position: relative;
+    inset: auto;
+    transform: none !important;
+    backface-visibility: visible;
+    flex: 1 1 auto;
+    min-height: 560px;
+    border-radius: 8px;
+  }
+
+  .mobile-card .corner-cue {
+    display: none;
+  }
+
+  @media (max-width: 820px) {
+    html, body {
+      height: auto;
+      min-height: 100%;
+    }
+    body {
+      justify-content: flex-start;
+      padding: 14px 12px 24px;
+      gap: 12px;
+    }
+    .cursor-glow {
+      display: none;
+    }
+    .stage-wrap {
+      flex: 0 0 auto;
+    }
+    .book-scaler {
+      display: none !important;
+    }
+    .mobile-book {
+      display: block;
+    }
+    .top-hud {
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .hud-actions {
+      width: 100%;
+      justify-content: center;
+    }
+    .page-inner {
+      padding: 20px 20px 18px;
+    }
+    .chapter-body {
+      font-size: 15px;
+      line-height: 1.72;
+    }
+    .bottom-hud {
+      width: 100%;
+      max-width: 440px;
+    }
+    .controls-bar {
+      width: 100%;
+      justify-content: space-between;
+      padding: 7px 10px;
+      gap: 6px;
+    }
+    .nav-btn {
+      padding: 8px 13px;
+      font-size: 11px;
+    }
+    .page-status {
+      min-width: auto;
+      font-size: 11px;
+    }
+    .index-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 360px) {
+    .q-options {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>
+</head>
+<body>
+
+  <div class="grain-overlay" aria-hidden="true"></div>
+  <div class="cursor-glow" id="cursorGlow" aria-hidden="true"></div>
+  <div class="progress-track" aria-hidden="true"><div class="progress-fill" id="progressFill"></div></div>
+  <div class="spark-layer" id="sparkLayer" aria-hidden="true"></div>
+
+  <!-- Top Editorial HUD -->
+  <header class="top-hud" id="topHud">
+    <div class="hud-left">
+      <div class="monogram" aria-hidden="true">JN</div>
+      <div class="hud-title-block">
+        <div class="hud-book-name">This Is Me — Autobiography</div>
+        <div class="hud-live-ticker" id="liveTicker">MONOGRAPH · FRONT COVER</div>
+      </div>
+    </div>
+    <div class="hud-actions">
+      <button type="button" class="hud-btn" id="btnCover">Cover</button>
+      <button type="button" class="hud-btn" id="btnIndex">Index</button>
+      <button type="button" class="hud-btn primary" id="btnQuiz">Quiz</button>
+    </div>
+  </header>
+
+  <!-- Main Book Stage -->
+  <main class="stage-wrap" id="stageWrap">
+    <!-- Desktop 3D GSAP Flipbook -->
+    <div class="book-scaler" id="bookScaler">
+      <div class="book-tilt" id="bookTilt">
+        <div class="book-stage closed-front" id="bookStage" aria-label="Interactive Autobiography Flipbook">
+          <div class="book-shadow"></div>
+          <div class="page-edges-left"></div>
+          <div class="page-edges-right"></div>
+          <div class="book-spine-glow"></div>
+          <!-- Sheets rendered via JS -->
+        </div>
+      </div>
+    </div>
+
+    <!-- Mobile Single-Page GSAP Flipbook -->
+    <div class="mobile-book" id="mobileBook" aria-label="Mobile Autobiography Flipbook">
+      <div class="mobile-card" id="mobileCard"></div>
+    </div>
+  </main>
+
+  <!-- Bottom Gallery Navigation HUD -->
+  <footer class="bottom-hud" id="bottomHud">
+    <nav class="controls-bar" aria-label="Flipbook navigation">
+      <button type="button" class="nav-btn" id="btnPrev" aria-label="Previous page">← Back</button>
+      <div class="page-status" id="pageStatus">Front Cover</div>
+      <button type="button" class="nav-btn" id="btnNext" aria-label="Next page">Next →</button>
+    </nav>
+    <div class="helper-tip" id="helperTip">
+      Drag or click a page corner · Use Back / Next · Press ← / →
+    </div>
+  </footer>
+
+  <!-- Full-Screen Editorial Index Overlay -->
+  <aside class="index-overlay" id="indexOverlay" aria-hidden="true" role="dialog" aria-label="Chapter Index">
+    <div class="index-sheet" id="indexSheet">
+      <div class="index-head">
+        <h2>Editorial Index</h2>
+        <button type="button" class="hud-btn" id="btnCloseIndex">Close ✕</button>
+      </div>
+      <div class="index-grid">
+        <div class="index-col">
+          <h3>Part I · My Past</h3>
+          <button type="button" class="index-link" data-index-face="4"><span>01 · My Origins &amp; Family Background</span><span>p. 02</span></button>
+          <button type="button" class="index-link" data-index-face="5"><span>02 · Early Childhood Memories</span><span>p. 03</span></button>
+          <button type="button" class="index-link" data-index-face="6"><span>03 · Elementary / Primary School Days</span><span>p. 04</span></button>
+          <button type="button" class="index-link" data-index-face="7"><span>04 · A Challenge or Important Milestone</span><span>p. 05</span></button>
+          <button type="button" class="index-link" data-index-face="8"><span>05 · Reflection on Childhood</span><span>p. 06</span></button>
+        </div>
+        <div class="index-col">
+          <h3>Part II · My Present</h3>
+          <button type="button" class="index-link" data-index-face="10"><span>06 · My Life Right Now</span><span>p. 08</span></button>
+          <button type="button" class="index-link" data-index-face="11"><span>07 · A Typical Day in My Life</span><span>p. 09</span></button>
+          <button type="button" class="index-link" data-index-face="12"><span>08 · My Favorite Space</span><span>p. 10</span></button>
+          <button type="button" class="index-link" data-index-face="13"><span>09 · Hobbies, Interests &amp; Passions</span><span>p. 11</span></button>
+          <button type="button" class="index-link" data-index-face="14"><span>10 · Important Relationships</span><span>p. 12</span></button>
+        </div>
+        <div class="index-col">
+          <h3>Part III · Future &amp; Reflection</h3>
+          <button type="button" class="index-link" data-index-face="16"><span>11 · Short-Term Goals</span><span>p. 14</span></button>
+          <button type="button" class="index-link" data-index-face="17"><span>12 · Future Education &amp; Career Dreams</span><span>p. 15</span></button>
+          <button type="button" class="index-link" data-index-face="18"><span>13 · Travel &amp; Exploration</span><span>p. 16</span></button>
+          <button type="button" class="index-link" data-index-face="19"><span>14 · Personal Growth &amp; Values</span><span>p. 17</span></button>
+          <button type="button" class="index-link" data-index-face="20"><span>15 · Final Conclusion – “This is Me”</span><span>p. 18</span></button>
+        </div>
+      </div>
+      <div class="index-footer-row">
+        <button type="button" class="hud-btn" data-index-face="1">Academic Colophon &amp; Contents</button>
+        <button type="button" class="hud-btn primary" data-index-face="21">★ Interactive Quiz: How much do you know me?</button>
+      </div>
+    </div>
+  </aside>
+
+<script>
+(function () {
+  "use strict";
+
+  /* ==================== GSAP PLUGIN REGISTRATION & EASE ==================== */
+  const hasGSAP = typeof window.gsap !== "undefined";
+  let paperEase = "power3.inOut";
+  let reduceMotion = false;
+
+  if (hasGSAP) {
+    if (typeof CustomEase !== "undefined") {
+      gsap.registerPlugin(CustomEase);
+      paperEase = CustomEase.create("paperFlip", "M0,0 C0.22,0.03 0.16,0.98 1,1");
+    }
+    if (typeof Observer !== "undefined") gsap.registerPlugin(Observer);
+    if (typeof SplitText !== "undefined") gsap.registerPlugin(SplitText);
+
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: reduce)", () => {
+      reduceMotion = true;
+      return () => { reduceMotion = false; };
+    });
+  }
+
+  /* ==================== BOOK METADATA & QUIZ ==================== */
+  const BOOK_META = {
+    title: "This Is Me",
+    subtitle: "An Autobiography: Past, Present & Future",
+    author: "Joaquín Abdiel Núñez Mejía",
+    accountNumber: "22341171",
+    campus: "CEUTEC Centroamérica",
+    professor: "Oscar Armando Herrera",
+    course: "Academic Writing · Stage 5 (Week 8)",
+    section: "1577",
+    dateDue: "December 11th, 2026"
+  };
+
+  const QUIZ_QUESTIONS = [
+    {
+      q: "1. In which month was Joaquín born?",
+      options: ["March", "April", "August", "December"],
+      answer: 1
+    },
+    {
+      q: "2. What was Joaquín's favorite childhood backyard spot?",
+      options: [
+        "Front porch steps",
+        "Under the old mango tree",
+        "Inside a treehouse",
+        "By the garden fence"
+      ],
+      answer: 1
+    },
+    {
+      q: "3. Which action figure was Joaquín's favorite toy?",
+      options: ["Spider-Man", "Iron Man", "Buzz Lightyear", "Max Steel"],
+      answer: 2
+    },
+    {
+      q: "4. Who was Joaquín's favorite first-grade teacher?",
+      options: ["Mrs. Carolina", "Mrs. Alejandra", "Mrs. Mariella", "Mrs. Nathalia"],
+      answer: 1
+    },
+    {
+      q: "5. Around what age did he learn his second instrument?",
+      options: ["Eight years old", "Ten years old", "Twelve years old", "Fifteen years old"],
+      answer: 2
+    },
+    {
+      q: "6. What dual degree does Joaquín plan to pursue at UNITEC?",
+      options: [
+        "Design & Marketing",
+        "Software Eng. & Data Science/AI",
+        "Civil Eng. & Architecture",
+        "Cybersecurity & Business"
+      ],
+      answer: 1
+    },
+    {
+      q: "7. What fills most of his weekday mornings & early afternoons?",
+      options: [
+        "Teaching high school",
+        "Editing wedding albums",
+        "Data reports for US businesses",
+        "Training at the boxing gym"
+      ],
+      answer: 2
+    },
+    {
+      q: "8. After Karate Do (1st Dan), what sport is he focused on now?",
+      options: ["Swimming", "Boxing", "Soccer", "Running"],
+      answer: 1
+    },
+    {
+      q: "9. Which tool has \"basically become my bestie\"?",
+      options: ["Notion", "Trello", "Google Calendar", "Apple Notes"],
+      answer: 2
+    },
+    {
+      q: "10. Which video game inspired him to visit Iceland?",
+      options: ["Zelda", "Death Stranding", "Skyrim", "God of War"],
+      answer: 1
+    }
+  ];
+
+  const quizState = {
+    answers: new Array(QUIZ_QUESTIONS.length).fill(null),
+    checked: false
+  };
+
+  /* Atmospheric gallery palettes per spread */
+  const MOODS = {
+    cover:   { bgA: "#1a253a", bgB: "#0a0e16", glow: "rgba(212, 175, 106, 0.20)", accent: "#d4af6a" },
+    front:   { bgA: "#1e222e", bgB: "#0d1018", glow: "rgba(212, 175, 106, 0.16)", accent: "#d4af6a" },
+    part1:   { bgA: "#2b2217", bgB: "#120f0b", glow: "rgba(222, 162, 82, 0.20)",  accent: "#dfa256" },
+    part2:   { bgA: "#16212e", bgB: "#0b1018", glow: "rgba(126, 172, 218, 0.18)", accent: "#9bc2e6" },
+    part3:   { bgA: "#14242b", bgB: "#0a1117", glow: "rgba(108, 190, 178, 0.18)", accent: "#7cc9be" },
+    quiz:    { bgA: "#29161e", bgB: "#110a0e", glow: "rgba(212, 92, 112, 0.20)",  accent: "#e2b872" },
+    back:    { bgA: "#172033", bgB: "#090d14", glow: "rgba(212, 175, 106, 0.18)", accent: "#d4af6a" }
+  };
+
+  function getMoodForFace(faceIdx) {
+    if (faceIdx === 0) return MOODS.cover;
+    if (faceIdx <= 2) return MOODS.front;
+    if (faceIdx <= 8) return MOODS.part1;
+    if (faceIdx <= 14) return MOODS.part2;
+    if (faceIdx <= 20) return MOODS.part3;
+    if (faceIdx <= 22) return MOODS.quiz;
+    return MOODS.back;
+  }
+
+  /* ==================== 24 FACES (12 SHEETS) ==================== */
+  function chapterFace(partLabel, chNum, numLabel, title, bodyHtml, pageNum) {
+    const padNum = String(chNum).padStart(2, "0");
+    return {
+      kind: "paper",
+      label: `Page ${pageNum}`,
+      ticker: `${partLabel.toUpperCase()} · CH ${padNum} / 15`,
+      html: `
+        <div class="page-inner">
+          <div class="running-head">
+            <span>${partLabel}</span>
+            <span>${padNum} / 15</span>
+          </div>
+          <div class="chapter-kicker anim-kicker">${numLabel}</div>
+          <h2 class="chapter-title anim-title">${title}</h2>
+          <div class="chapter-divider anim-rule"></div>
+          <p class="chapter-body">${bodyHtml}</p>
+          <div class="page-foot">${String(pageNum).padStart(2, "0")}</div>
+        </div>
+      `
+    };
+  }
+
+  function partDividerFace(partRoman, title, epigraph, rangeText, pageNum) {
+    return {
+      kind: "paper",
+      label: `Part ${partRoman}`,
+      ticker: `SECTION OPENER · PART ${partRoman} — ${title.replace(/&amp;/g, "&").toUpperCase()}`,
+      html: `
+        <div class="page-inner">
+          <div class="running-head">
+            <span>This Is Me</span>
+            <span>Part ${partRoman}</span>
+          </div>
+          <div class="part-divider">
+            <div class="part-watermark" aria-hidden="true">${partRoman}</div>
+            <div class="part-num anim-kicker">Part ${partRoman}</div>
+            <h2 class="part-heading anim-title">${title}</h2>
+            <div class="part-ornament anim-rule"></div>
+            <p class="part-epigraph">${epigraph}</p>
+            <div class="part-chapters-hint">${rangeText}</div>
+          </div>
+          <div class="page-foot">${String(pageNum).padStart(2, "0")}</div>
+        </div>
+      `
+    };
+  }
+
+  const FACES = [
+    // 0: Front Cover
+    {
+      kind: "cover",
+      label: "Front Cover",
+      ticker: "MONOGRAPH · FRONT COVER",
+      html: `
+        <div class="cover-front">
+          <div class="cover-frame"></div>
+          <div class="cover-top">
+            <span class="cover-tag">An Autobiography</span>
+            <span class="cover-edition">CEUTEC · 2026</span>
+          </div>
+          <div class="cover-center">
+            <div class="cover-emblem" aria-hidden="true">
+              <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="#e6cb93" stroke-width="1.35" stroke-linecap="round" stroke-linejoin="round">
+                <circle cx="12" cy="12" r="9"></circle>
+                <path d="M12 3v18"></path>
+                <path d="M3 12h18"></path>
+                <circle cx="12" cy="12" r="3.2"></circle>
+              </svg>
+            </div>
+            <h1 class="cover-title" id="coverTitle">${BOOK_META.title}</h1>
+            <div class="cover-rule" id="coverRule"></div>
+            <p class="cover-subtitle">${BOOK_META.subtitle}</p>
+            <div class="cover-coords">14.0723° N · 87.1921° W · TEGUCIGALPA</div>
+          </div>
+          <div class="cover-bottom">
+            <div class="cover-by">Written by</div>
+            <div class="cover-author">${BOOK_META.author}</div>
+            <div class="cover-meta">Academic Writing · Prof. Oscar Armando Herrera</div>
+            <div class="cover-cta">Drag or click corner to open →</div>
+          </div>
+        </div>
+      `
+    },
+
+    // 1: Colophon (Left of Spread 1)
+    {
+      kind: "paper",
+      label: "Colophon",
+      ticker: "FRONT MATTER · ACADEMIC COLOPHON",
+      html: `
+        <div class="page-inner">
+          <div class="colophon-wrap">
+            <div class="colophon-badge">CEUTEC · UNITEC</div>
+            <h2 class="colophon-title">${BOOK_META.title}</h2>
+            <p class="colophon-sub">${BOOK_META.course}</p>
+            <div class="meta-card">
+              <div class="meta-row">
+                <span class="meta-label">Student</span>
+                <span class="meta-value">${BOOK_META.author}</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">Account Number</span>
+                <span class="meta-value">${BOOK_META.accountNumber}</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">Campus</span>
+                <span class="meta-value">${BOOK_META.campus}</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">Cathedratic</span>
+                <span class="meta-value">${BOOK_META.professor}</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">Section</span>
+                <span class="meta-value">${BOOK_META.section}</span>
+              </div>
+              <div class="meta-row">
+                <span class="meta-label">Date Due</span>
+                <span class="meta-value">${BOOK_META.dateDue}</span>
+              </div>
+            </div>
+            <p class="colophon-note">
+              “A mix of logic and creativity—code and camera lenses, quiet desk hours and high-energy boxing rounds.”
+            </p>
+          </div>
+          <div class="page-foot">i</div>
+        </div>
+      `
+    },
+
+    // 2: Table of Contents (Right of Spread 1)
+    {
+      kind: "paper",
+      label: "Contents",
+      ticker: "FRONT MATTER · TABLE OF CONTENTS",
+      html: `
+        <div class="page-inner">
+          <h2 class="toc-title">Table of Contents</h2>
+          <div class="toc-sub">Click any entry to turn directly</div>
+          <div class="toc-list no-flip">
+            <div class="toc-part" data-jump-face="3"><span>Part I — My Past</span><span>01</span></div>
+            <button type="button" class="toc-item" data-jump-face="4"><span>Ch. 1: My Origins &amp; Family Background</span><span class="toc-dots"></span><span class="toc-pg">02</span></button>
+            <button type="button" class="toc-item" data-jump-face="5"><span>Ch. 2: Early Childhood Memories</span><span class="toc-dots"></span><span class="toc-pg">03</span></button>
+            <button type="button" class="toc-item" data-jump-face="6"><span>Ch. 3: Elementary / Primary School Days</span><span class="toc-dots"></span><span class="toc-pg">04</span></button>
+            <button type="button" class="toc-item" data-jump-face="7"><span>Ch. 4: A Challenge or Important Milestone</span><span class="toc-dots"></span><span class="toc-pg">05</span></button>
+            <button type="button" class="toc-item" data-jump-face="8"><span>Ch. 5: Reflection on Childhood</span><span class="toc-dots"></span><span class="toc-pg">06</span></button>
+
+            <div class="toc-part" data-jump-face="9"><span>Part II — My Present</span><span>07</span></div>
+            <button type="button" class="toc-item" data-jump-face="10"><span>Ch. 6: My Life Right Now</span><span class="toc-dots"></span><span class="toc-pg">08</span></button>
+            <button type="button" class="toc-item" data-jump-face="11"><span>Ch. 7: A Typical Day in My Life</span><span class="toc-dots"></span><span class="toc-pg">09</span></button>
+            <button type="button" class="toc-item" data-jump-face="12"><span>Ch. 8: My Favorite Space</span><span class="toc-dots"></span><span class="toc-pg">10</span></button>
+            <button type="button" class="toc-item" data-jump-face="13"><span>Ch. 9: Hobbies, Interests &amp; Passions</span><span class="toc-dots"></span><span class="toc-pg">11</span></button>
+            <button type="button" class="toc-item" data-jump-face="14"><span>Ch. 10: Important Relationships</span><span class="toc-dots"></span><span class="toc-pg">12</span></button>
+
+            <div class="toc-part" data-jump-face="15"><span>Part III — My Future &amp; Reflection</span><span>13</span></div>
+            <button type="button" class="toc-item" data-jump-face="16"><span>Ch. 11: Short-Term Goals</span><span class="toc-dots"></span><span class="toc-pg">14</span></button>
+            <button type="button" class="toc-item" data-jump-face="17"><span>Ch. 12: Future Education &amp; Career Dreams</span><span class="toc-dots"></span><span class="toc-pg">15</span></button>
+            <button type="button" class="toc-item" data-jump-face="18"><span>Ch. 13: Travel &amp; Exploration</span><span class="toc-dots"></span><span class="toc-pg">16</span></button>
+            <button type="button" class="toc-item" data-jump-face="19"><span>Ch. 14: Personal Growth &amp; Values</span><span class="toc-dots"></span><span class="toc-pg">17</span></button>
+            <button type="button" class="toc-item" data-jump-face="20"><span>Ch. 15: Final Conclusion – &ldquo;This is Me&rdquo;</span><span class="toc-dots"></span><span class="toc-pg">18</span></button>
+
+            <button type="button" class="toc-item toc-quiz" data-jump-face="21"><span>★ Quiz: How much do you know me?</span><span class="toc-dots"></span><span class="toc-pg">19–20</span></button>
+          </div>
+          <div class="page-foot">ii</div>
+        </div>
+      `
+    },
+
+    // 3: Part I Divider
+    partDividerFace(
+      "I",
+      "My Past",
+      "“I carry these childhood memories with me everywhere I go; they are the solid foundation I build on as I navigate the present and look toward the future.”",
+      "Chapters 01 – 05",
+      1
+    ),
+
+    // 4: Chapter 1
+    chapterFace(
+      "Part I · My Past", 1, "Chapter 01",
+      "My Origins &amp; Family Background",
+      "My name is Joaquín, and I was born in a bustling city right in the middle of a warm April; it was a year I obviously don't remember firsthand but have heard plenty of stories about. I grew up in a quiet area where the streets were usually filled with silence. Living at home, however, was a loud, beautiful kind of chaos. I shared my space with my parents and my sister; our house was always buzzing with activity, music, and someone shouting from the kitchen to ask what was for dinner. Even though it was a big place in a chill neighborhood, it felt like the absolute center of the universe, with every single room holding a piece of our shared family history.",
+      2
+    ),
+
+    // 5: Chapter 2
+    chapterFace(
+      "Part I · My Past", 2, "Chapter 02",
+      "Early Childhood Memories",
+      "My absolute favorite childhood memory takes me right back to the long summer afternoons in our backyard. I can still vividly see the golden sunlight filtering through the large leaves of the old mango tree; I can hear the rustling sound it made whenever the wind picked up in the late afternoon. My favorite spot was right underneath that tree, where the grass was cool and always smelled slightly damp. I used to spend hours sitting on the ground with my favorite toy, a small, worn-out action figure of Buzz Lightyear that went on endless adventures in the dirt along with Iron Man and Max Steel. Feeling the rough bark against my back and the warm breeze on my face made me feel completely safe and hidden from the world; it was my own little sanctuary where time just seemed to stop completely.",
+      3
+    ),
+
+    // 6: Chapter 3
+    chapterFace(
+      "Part I · My Past", 3, "Chapter 03",
+      "Elementary / Primary School Days",
+      "When I first started elementary school, everything around me felt overwhelmingly massive. Since I did my preschool in a Montessori school, changing schools for elementary was a huge shift. I remember walking into my first-grade classroom on a bright Monday morning in August; the walls were covered in bright, primary colors, and the distinct smell of freshly sharpened pencils hung heavily in the air. My favorite teacher was Mrs. Alejandra, who had this incredibly soft voice and always stood near the giant green chalkboard with a patient, welcoming smile. One of the most fun events was the annual school talent show held in the main courtyard at the end of the year. I didn't perform, but I vividly remember sitting on the cold concrete bleachers, cheering for my friends until my throat actually hurt. Those early days in that specific classroom truly laid the foundation for how I viewed learning and making friends.",
+      4
+    ),
+
+    // 7: Chapter 4
+    chapterFace(
+      "Part I · My Past", 4, "Chapter 04",
+      "A Challenge or Important Milestone",
+      "Growing up wasn't without its hurdles, and one of the biggest challenges I faced was learning how to play my second instrument when I was around twelve years old. At first, my fingers would blister and ache from pressing down on the tough strings; I was incredibly frustrated because my hands just wouldn't move the way my brain wanted them to. I remember sitting in my bedroom on countless Saturday evenings, staring at the music sheets until the notes blurred together. There were so many times I wanted to just put it away in its case and give up completely. However, I decided to push through the frustration, practicing slowly day by day until I finally played my first full song without a single mistake; I learned right then that mastering something difficult requires endless patience and that the reward is always worth the struggle.",
+      5
+    ),
+
+    // 8: Chapter 5
+    chapterFace(
+      "Part I · My Past", 5, "Chapter 05",
+      "Reflection on Childhood",
+      "Looking back at those formative years, I can clearly see how every single past experience shaped the person I am today. The lively chaos of my family home taught me to appreciate deep connections; the quiet afternoons under the mango tree gave me a lifelong love for quiet reflection. Overcoming the frustration of learning a difficult new skill showed me that I am much more resilient and patient than I ever thought possible when I was younger. The most important lesson that stuck with me through it all is that personal growth usually happens right at the edge of your comfort zone. I carry these childhood memories with me everywhere I go; they are the solid foundation I build on as I navigate the present and look toward the future.",
+      6
+    ),
+
+    // 9: Part II Divider
+    partDividerFace(
+      "II",
+      "My Present",
+      "“It is a practical, grounded setup that fits where I am in life today—less chaotic than growing up under one roof with everyone at once, yet still full of motion.”",
+      "Chapters 06 – 10",
+      7
+    ),
+
+    // 10: Chapter 6
+    chapterFace(
+      "Part II · My Present", 6, "Chapter 06",
+      "My Life Right Now",
+      "Right now, I am twenty years old and halfway through a dual bachelor's degree in software engineering and data science/AI at CEUTEC—well, it's actually just engineering right now, but next trimester I am planning to transfer to UNITEC to pursue that dual degree. I am also picking up freelance photography and private tutoring on the side. Living in Tegucigalpa gives me a steady rhythm that feels very different from those noisy childhood days at home, though life still stays busy. My apartment sits in a calmer part of the city where I can actually hear myself think between classes and projects. It is a practical, grounded setup that fits where I am in life today—less chaotic than growing up under one roof with everyone at once, yet still full of motion.",
+      8
+    ),
+
+    // 11: Chapter 7
+    chapterFace(
+      "Part II · My Present", 7, "Chapter 07",
+      "A Typical Day in My Life",
+      "A typical weekday moves fast once I get going. First, I wake up, grab a quick coffee or breakfast, and check my messages and task list before sitting down to work, study, or code. Then, I spend the bulk of my morning and early afternoon working through hourly data analysis reports for several US-based businesses, taking short breaks to stretch or step outside for fresh air. After that, late afternoon usually brings errands after classes, camera gear prep, or a bit of guitar practice to clear my head. Finally, night rolls around, and I wind down by editing photos, playing a few rounds of a game, or reading before turning in for the next day.",
+      9
+    ),
+
+    // 12: Chapter 8
+    chapterFace(
+      "Part II · My Present", 8, "Chapter 08",
+      "My Favorite Space",
+      "My favorite spot to get things done is my desk corner, which has a warm, focused feel even when the room gets dim. A dark wooden desk sits next to the wall, holding my main monitor and a second screen angled slightly so I can keep code, notes, and reference tabs open at once. Across from the chair, a bookshelf and storage rack hold camera bags, cables, and a few books with smooth matte covers and crisp pages. Soft warm lamp light glows against the muted walls at night, contrasting with the cool metallic edge of my PC and the smooth plastic of my peripherals.",
+      10
+    ),
+
+    // 13: Chapter 9
+    chapterFace(
+      "Part II · My Present", 9, "Chapter 09",
+      "Hobbies, Interests &amp; Passions",
+      "When free time opens up, I gravitate toward hands-on creative outlets and games that pull me out of school-and-work mode. Playing electric or nylon-string guitar lets me chase tricky riffs or quiet fingerpicking patterns until time slips away, while taking photos—whether portraits, street shots, or quick outdoor walks—sharpens how I notice light and shadows. Gaming gives me an easy way to unwind with friends, and reading pulls me into stories when I want something slower. Sometimes I need more active hobbies, so although I used to practice Karate Do and achieved my 1st Dan, right now I am focused on boxing. Those hobbies keep me recharged and remind me to create things just for the fun of it.",
+      11
+    ),
+
+    // 14: Chapter 10
+    chapterFace(
+      "Part II · My Present", 10, "Chapter 10",
+      "Important Relationships",
+      "The people closest to me are the ones who keep me steady when deadlines pile up and plans shift. My parents and sibling bring a mix of warmth, honest humor, and real support that I never take for granted, even when our schedules clash. Around town, close friends like Dania, Mariella, and Nathalia make long days lighter with easy laughs and shared inside jokes. Having people I can count on—whether we are trading advice, grabbing food, or just hanging out—makes navigating adulthood feel a lot less heavy.",
+      12
+    ),
+
+    // 15: Part III Divider
+    partDividerFace(
+      "III",
+      "My Future &amp; Reflection",
+      "“Stay adaptable, keep creating just for the joy of it, and never forget to appreciate the people who keep you grounded along the way.”",
+      "Chapters 11 – 15",
+      13
+    ),
+
+    // 16: Chapter 11
+    chapterFace(
+      "Part III · My Future &amp; Reflection", 11, "Chapter 11",
+      "Short-Term Goals",
+      "Over the next few months, my main priority is wrapping up this trimester at CEUTEC on a strong note so I can smoothly transition into my dual bachelor's degree at UNITEC. Between managing hourly data reports for US-based clients and keeping up with university coursework, staying organized is non-negotiable, so Google Calendar has basically become my bestie. I am going to tighten up my daily schedule to make sure my grades stay high while still leaving room for the things that keep me balanced. On a personal level, I hope to sharpen my boxing footwork and conditioning during training sessions, and maybe even put together a small portfolio of street photography from around Tegucigalpa before the new term starts.",
+      14
+    ),
+
+    // 17: Chapter 12
+    chapterFace(
+      "Part III · My Future &amp; Reflection", 12, "Chapter 12",
+      "Future Education &amp; Career Dreams",
+      "Looking further down the road, transferring to UNITEC to pursue both software engineering and data science/AI feels like the exact step I need. I have had my university goals clear since high school, and these degrees cover something I have loved since I was twelve, so my main focus now is finishing this dual degree and turning my current data analysis work into a full-fledged career. What really draws me to AI and software development is the problem-solving aspect—building systems that actually make sense out of messy, real-world information. Ideally, I will land a remote role as a machine learning engineer or data scientist, which would give me the freedom to keep freelancing with my camera on the weekends without feeling tied to a single routine.",
+      15
+    ),
+
+    // 18: Chapter 13
+    chapterFace(
+      "Part III · My Future &amp; Reflection", 13, "Chapter 13",
+      "Travel &amp; Exploration",
+      "Once my degree is behind me and my career is steady, I definitely plan to see more of the world. At the top of my list is Japan; after years of training in Karate Do and earning my 1st Dan, walking through the historic streets of Kyoto and experiencing the contrast of modern Tokyo feels almost mandatory. I also want to visit Iceland and Kassel in Hesse, Germany, to capture their dramatic landscapes, northern lights, and architecture—any photographer would jump at the chance to work with that kind of natural lighting, and <em>Death Stranding</em> originally inspired me to choose Iceland because of the beautiful landscapes in such a wonderful game. Finally, I hope to spend some time in Spain, wandering through Madrid or Barcelona to try the local food, soak in the architecture, and just enjoy a slower pace of life for a few weeks.",
+      16
+    ),
+
+    // 19: Chapter 14
+    chapterFace(
+      "Part III · My Future &amp; Reflection", 14, "Chapter 14",
+      "Personal Growth &amp; Values",
+      "As I move deeper into adulthood, I want to make sure I don't lose sight of the things that actually matter while chasing career milestones. I hope to develop greater patience and resilience, especially when projects break or plans suddenly shift. Discipline is something I already value from martial arts and boxing, so I am going to carry that same steady mindset into how I treat people and handle stress. More than anything, I want to be the kind of friend and family member who always shows up—someone reliable, grounded, and creative who brings calm energy into a room rather than adding to the noise.",
+      17
+    ),
+
+    // 20: Chapter 15
+    chapterFace(
+      "Part III · My Future &amp; Reflection", 15, "Chapter 15",
+      "Final Conclusion – &ldquo;This is Me&rdquo;",
+      "Looking at where I started and where I am headed, my life is really a mix of logic and creativity—code and camera lenses, quiet desk hours and high-energy boxing rounds. I have learned that you do not have to fit into just one box to build a meaningful life, as long as you stay curious and keep moving forward. If there is one thing I want people to take away from my story, it is simple: stay adaptable, keep creating just for the joy of it, and never forget to appreciate the people who keep you grounded along the way.",
+      18
+    ),
+
+    // 21: Quiz 1–5
+    {
+      kind: "quiz",
+      quizRange: [0, 5],
+      label: "Quiz (1–5)",
+      ticker: "INTERACTIVE QUIZ · HOW MUCH DO YOU KNOW ME?",
+      pageNum: 19
+    },
+
+    // 22: Quiz 6–10
+    {
+      kind: "quiz",
+      quizRange: [5, 10],
+      label: "Quiz (6–10)",
+      ticker: "INTERACTIVE QUIZ · CHECK MY ANSWERS",
+      pageNum: 20
+    },
+
+    // 23: Back Cover
+    {
+      kind: "cover",
+      label: "Back Cover",
+      ticker: "MONOGRAPH · FINIS",
+      html: `
+        <div class="cover-back">
+          <div class="cover-frame"></div>
+          <div class="cover-top" style="justify-content:center;">
+            <span class="cover-tag">Finis · The End</span>
+          </div>
+          <div class="back-quote">
+            <span class="back-quote-mark">“</span>
+            Stay adaptable, keep creating just for the joy of it, and never forget to appreciate the people who keep you grounded along the way.
+          </div>
+          <div class="cover-bottom">
+            <div class="cover-rule" style="margin-bottom:14px;"></div>
+            <div class="cover-author" style="font-size:21px;">${BOOK_META.author}</div>
+            <div class="cover-meta">${BOOK_META.campus} · Section ${BOOK_META.section}</div>
+            <div class="cover-meta" style="margin-top:4px;">Academic Writing · December 2026</div>
+          </div>
+        </div>
+      `
+    }
+  ];
+
+  /* ==================== QUIZ RENDERING ==================== */
+  function computeQuizScore() {
+    let score = 0;
+    let unanswered = 0;
+    QUIZ_QUESTIONS.forEach((item, idx) => {
+      if (quizState.answers[idx] === null) unanswered++;
+      else if (quizState.answers[idx] === item.answer) score++;
+    });
+    return { score, unanswered };
+  }
+
+  function buildQuizFaceHTML(startIdx, endIdx, pageNum, isSecondHalf) {
+    let cardsHtml = "";
+    for (let i = startIdx; i < endIdx; i++) {
+      const item = QUIZ_QUESTIONS[i];
+      const chosen = quizState.answers[i];
+      let cardCls = "q-card";
+      if (quizState.checked) {
+        if (chosen === null) cardCls += " is-missing";
+        else if (chosen === item.answer) cardCls += " is-correct";
+        else cardCls += " is-wrong";
+      }
+
+      let optsHtml = "";
+      item.options.forEach((optText, oi) => {
+        let optCls = "q-opt";
+        if (chosen === oi) optCls += " selected";
+        if (quizState.checked) {
+          if (oi === item.answer) optCls += " reveal-right";
+          else if (chosen === oi && chosen !== item.answer) optCls += " reveal-wrong";
+        }
+        optsHtml += `
+          <label class="${optCls}" data-q="${i}" data-opt="${oi}">
+            <input type="radio" name="quiz-q-${i}" value="${oi}" ${chosen === oi ? "checked" : ""} />
+            <span>${optText}</span>
+          </label>
+        `;
+      });
+
+      cardsHtml += `
+        <div class="${cardCls}" data-qcard="${i}">
+          <div class="q-prompt">${item.q}</div>
+          <div class="q-options">${optsHtml}</div>
+        </div>
+      `;
+    }
+
+    let resultHtml = "";
+    if (quizState.checked) {
+      const { score, unanswered } = computeQuizScore();
+      let msg = "Flip back and read closely!";
+      if (score === 10) msg = "Perfect score! You know Joaquín inside out!";
+      else if (score >= 8) msg = "Awesome job! You really paid attention.";
+      else if (score >= 6) msg = "Nice work! You know quite a bit.";
+      if (unanswered > 0) msg += ` (${unanswered} unanswered)`;
+      resultHtml = `<span class="score-num">Score: ${score} / 10</span><span class="score-msg">${msg}</span>`;
+    }
+
+    const actionsHtml = isSecondHalf ? `
+      <div class="quiz-actions no-flip">
+        <div class="quiz-btn-group">
+          <button type="button" class="btn-check" data-quiz-action="check">Check my answers</button>
+          <button type="button" class="btn-reset" data-quiz-action="reset">Reset</button>
+        </div>
+        <div class="quiz-result">${resultHtml}</div>
+      </div>
+    ` : "";
+
+    return `
+      <div class="page-inner" style="padding: 16px 22px 13px;">
+        <div class="quiz-header">
+          <div class="quiz-kicker">${isSecondHalf ? "Questions 06 – 10" : "Interactive Quiz · Questions 01 – 05"}</div>
+          <h2 class="quiz-title">How much do you know me?</h2>
+          ${!isSecondHalf ? '<div class="quiz-sub">Answer all 10 questions, then click <strong>Check my answers</strong> on the right page.</div>' : ""}
+        </div>
+        <div class="quiz-list no-flip">
+          ${cardsHtml}
+        </div>
+        ${actionsHtml}
+        <div class="page-foot" style="padding-top:4px;">${String(pageNum).padStart(2, "0")}</div>
+      </div>
+    `;
+  }
+
+  /* ==================== FLIPBOOK STATE & DOM ==================== */
+  const TOTAL_SHEETS = FACES.length / 2; // 12
+  const PAGE_W = 472;
+  let currentSpread = 0; // 0 .. 12
+  let mobileFaceIndex = 0; // 0 .. 23
+  let isMobile = window.innerWidth <= 820;
+  let isAnimatingJump = false;
+  let indexOpen = false;
+
+  const bookStage = document.getElementById("bookStage");
+  const bookScaler = document.getElementById("bookScaler");
+  const bookTilt = document.getElementById("bookTilt");
+  const mobileCard = document.getElementById("mobileCard");
+  const mobileBook = document.getElementById("mobileBook");
+  const pageStatus = document.getElementById("pageStatus");
+  const liveTicker = document.getElementById("liveTicker");
+  const progressFill = document.getElementById("progressFill");
+  const btnPrev = document.getElementById("btnPrev");
+  const btnNext = document.getElementById("btnNext");
+  const btnCover = document.getElementById("btnCover");
+  const btnIndex = document.getElementById("btnIndex");
+  const btnQuiz = document.getElementById("btnQuiz");
+  const btnCloseIndex = document.getElementById("btnCloseIndex");
+  const indexOverlay = document.getElementById("indexOverlay");
+  const indexSheet = document.getElementById("indexSheet");
+  const helperTip = document.getElementById("helperTip");
+  const sparkLayer = document.getElementById("sparkLayer");
+
+  const sheetEls = [];
+
+  function renderFaceContent(faceObj) {
+    if (faceObj.kind === "quiz") {
+      return buildQuizFaceHTML(
+        faceObj.quizRange[0],
+        faceObj.quizRange[1],
+        faceObj.pageNum,
+        faceObj.quizRange[0] > 0
+      );
+    }
+    return faceObj.html;
+  }
+
+  function buildDesktopSheets() {
+    for (let s = 0; s < TOTAL_SHEETS; s++) {
+      const frontObj = FACES[s * 2];
+      const backObj = FACES[s * 2 + 1];
+
+      const sheet = document.createElement("div");
+      sheet.className = "sheet";
+      sheet.dataset.sheet = String(s);
+
+      const front = document.createElement("div");
+      front.className = `face front ${frontObj.kind !== "cover" ? "paper-face" : ""}`;
+      front.dataset.face = String(s * 2);
+      front.innerHTML = renderFaceContent(frontObj) + '<div class="turn-shade"></div><div class="corner-cue" title="Turn page forward"></div>';
+
+      const back = document.createElement("div");
+      back.className = `face back ${backObj.kind !== "cover" ? "paper-face" : ""}`;
+      back.dataset.face = String(s * 2 + 1);
+      back.innerHTML = renderFaceContent(backObj) + '<div class="turn-shade"></div><div class="corner-cue" title="Turn page back"></div>';
+
+      sheet.appendChild(front);
+      sheet.appendChild(back);
+      bookStage.appendChild(sheet);
+      sheetEls.push(sheet);
+
+      if (hasGSAP) gsap.set(sheet, { rotationY: 0, force3D: true });
+    }
+    syncDesktopState(false);
+  }
+
+  /* ==================== GSAP MOOD, PROGRESS & PAGE CHOREOGRAPHY ==================== */
+  function tweenAtmosphere(faceIdx, immediate = false) {
+    const mood = getMoodForFace(faceIdx);
+    const dur = immediate || reduceMotion ? 0 : 0.9;
+    if (hasGSAP) {
+      gsap.to(document.documentElement, {
+        "--bg-a": mood.bgA,
+        "--bg-b": mood.bgB,
+        "--glow": mood.glow,
+        "--accent": mood.accent,
+        duration: dur,
+        ease: "power2.out",
+        overwrite: "auto"
+      });
+    }
+  }
+
+  function animateSpreadAccents(spreadIdx) {
+    if (!hasGSAP || reduceMotion || spreadIdx <= 0 || spreadIdx >= TOTAL_SHEETS) return;
+    const leftFace = bookStage.querySelector(`.face[data-face="${spreadIdx * 2 - 1}"]`);
+    const rightFace = bookStage.querySelector(`.face[data-face="${spreadIdx * 2}"]`);
+    const targets = [leftFace, rightFace].filter(Boolean);
+
+    targets.forEach((face) => {
+      const rule = face.querySelector(".anim-rule");
+      const kicker = face.querySelector(".anim-kicker");
+      if (rule) {
+        gsap.fromTo(rule, { scaleX: 0 }, { scaleX: 1, duration: 0.55, delay: 0.18, ease: "power3.out", overwrite: "auto" });
+      }
+      if (kicker) {
+        gsap.fromTo(kicker, { y: 6, opacity: 0.35 }, { y: 0, opacity: 1, duration: 0.45, delay: 0.14, ease: "power2.out", overwrite: "auto" });
+      }
+    });
+  }
+
+  function updateHUD() {
+    const progress = isMobile
+      ? mobileFaceIndex / (FACES.length - 1)
+      : currentSpread / TOTAL_SHEETS;
+
+    if (hasGSAP) {
+      gsap.to(progressFill, {
+        scaleX: progress,
+        duration: reduceMotion ? 0 : 0.45,
+        ease: "power2.out",
+        overwrite: "auto"
+      });
+    } else {
+      progressFill.style.transform = `scaleX(${progress})`;
+    }
+
+    if (isMobile) {
+      const f = FACES[mobileFaceIndex];
+      pageStatus.textContent = `${f.label} (${mobileFaceIndex + 1}/${FACES.length})`;
+      liveTicker.textContent = f.ticker || f.label;
+      btnPrev.disabled = mobileFaceIndex <= 0;
+      btnNext.disabled = mobileFaceIndex >= FACES.length - 1;
+      helperTip.textContent = "Swipe left / right or tap Back / Next to turn pages";
+      tweenAtmosphere(mobileFaceIndex);
+    } else {
+      let label = "";
+      let activeFace = 0;
+      if (currentSpread === 0) {
+        label = "Front Cover";
+        activeFace = 0;
+      } else if (currentSpread === TOTAL_SHEETS) {
+        label = "Back Cover";
+        activeFace = FACES.length - 1;
+      } else {
+        const leftF = FACES[currentSpread * 2 - 1];
+        const rightF = FACES[currentSpread * 2];
+        activeFace = currentSpread * 2;
+        if (currentSpread === 11) label = "Quiz · Pages 19–20";
+        else if (currentSpread === 1) label = "Colophon · Contents";
+        else label = `${leftF.label} · ${rightF.label}`;
+      }
+      pageStatus.textContent = label;
+      liveTicker.textContent = FACES[activeFace].ticker || label;
+      btnPrev.disabled = currentSpread <= 0;
+      btnNext.disabled = currentSpread >= TOTAL_SHEETS;
+      helperTip.textContent = "Drag or click a page corner · Use Back / Next · Press ← / →";
+      tweenAtmosphere(activeFace);
+    }
+  }
+
+  function updateBookPosition(animate = true) {
+    const closedFront = currentSpread === 0;
+    const closedBack = currentSpread === TOTAL_SHEETS;
+    bookStage.classList.toggle("closed-front", closedFront);
+    bookStage.classList.toggle("closed-back", closedBack);
+    bookStage.classList.toggle("is-open", !closedFront && !closedBack);
+
+    const targetX = closedFront ? -PAGE_W * 0.5 : (closedBack ? PAGE_W * 0.5 : 0);
+    if (hasGSAP) {
+      gsap.to(bookStage, {
+        x: targetX,
+        duration: animate && !reduceMotion ? 0.65 : 0,
+        ease: "power3.inOut",
+        overwrite: "auto"
+      });
+    } else {
+      bookStage.style.transform = `translateX(${targetX}px)`;
+    }
+  }
+
+  function setSheetClassesAndZ(elevatedSheet = -1) {
+    sheetEls.forEach((sheet, s) => {
+      const isFlipped = s < currentSpread;
+      sheet.classList.toggle("flipped", isFlipped);
+      sheet.classList.toggle("is-top-right", s === currentSpread);
+      sheet.classList.toggle("is-top-left", s === currentSpread - 1);
+      if (s !== elevatedSheet) {
+        sheet.style.zIndex = isFlipped ? String(10 + s) : String(100 + (TOTAL_SHEETS - s));
+      }
+    });
+  }
+
+  function syncDesktopState(animate = true) {
+    updateBookPosition(animate);
+    setSheetClassesAndZ();
+    sheetEls.forEach((sheet, s) => {
+      const targetRot = s < currentSpread ? -180 : 0;
+      if (hasGSAP) {
+        gsap.set(sheet, { rotationY: targetRot });
+        gsap.set(sheet.querySelectorAll(".turn-shade"), { opacity: 0 });
+      }
+    });
+    updateHUD();
+  }
+
+  function flipSheetGSAP(sheetIdx, toFlipped, duration = 0.72, onDone) {
+    const sheet = sheetEls[sheetIdx];
+    const targetRot = toFlipped ? -180 : 0;
+    const frontShade = sheet.querySelector(".front .turn-shade");
+    const backShade = sheet.querySelector(".back .turn-shade");
+    const dur = reduceMotion ? 0.01 : duration;
+
+    sheet.style.zIndex = "340";
+
+    if (hasGSAP) {
+      gsap.killTweensOf(sheet);
+      gsap.to(sheet, {
+        rotationY: targetRot,
+        duration: dur,
+        ease: paperEase,
+        onUpdate: () => {
+          const rot = Number(gsap.getProperty(sheet, "rotationY")) || 0;
+          const mid = Math.sin((Math.abs(rot) / 180) * Math.PI);
+          frontShade.style.opacity = (mid * 0.85).toFixed(2);
+          backShade.style.opacity = (mid * 0.85).toFixed(2);
+        },
+        onComplete: () => {
+          frontShade.style.opacity = "0";
+          backShade.style.opacity = "0";
+          setSheetClassesAndZ();
+          if (onDone) onDone();
+        }
+      });
+    } else {
+      sheet.style.transform = `rotateY(${targetRot}deg)`;
+      setSheetClassesAndZ();
+      if (onDone) onDone();
+    }
+  }
+
+  function goNext() {
+    if (isMobile) {
+      if (mobileFaceIndex < FACES.length - 1) {
+        animateMobileTo(mobileFaceIndex + 1, "left");
+      }
+      return;
+    }
+    if (currentSpread >= TOTAL_SHEETS || isAnimatingJump) return;
+    const sheetIdx = currentSpread;
+    currentSpread++;
+    updateBookPosition(true);
+    setSheetClassesAndZ(sheetIdx);
+    updateHUD();
+    flipSheetGSAP(sheetIdx, true, 0.72, () => animateSpreadAccents(currentSpread));
+  }
+
+  function goPrev() {
+    if (isMobile) {
+      if (mobileFaceIndex > 0) {
+        animateMobileTo(mobileFaceIndex - 1, "right");
+      }
+      return;
+    }
+    if (currentSpread <= 0 || isAnimatingJump) return;
+    currentSpread--;
+    const sheetIdx = currentSpread;
+    updateBookPosition(true);
+    setSheetClassesAndZ(sheetIdx);
+    updateHUD();
+    flipSheetGSAP(sheetIdx, false, 0.72, () => animateSpreadAccents(currentSpread));
+  }
+
+  function jumpToFace(targetFace) {
+    if (indexOpen) closeIndex();
+    if (isMobile) {
+      if (targetFace !== mobileFaceIndex) {
+        animateMobileTo(targetFace, targetFace > mobileFaceIndex ? "left" : "right");
+      }
+      return;
+    }
+    const targetSpread = Math.ceil(targetFace / 2);
+    if (targetSpread === currentSpread || isAnimatingJump) return;
+
+    const dir = targetSpread > currentSpread ? 1 : -1;
+    const dist = Math.abs(targetSpread - currentSpread);
+    if (dist === 1) {
+      dir > 0 ? goNext() : goPrev();
+      return;
+    }
+
+    isAnimatingJump = true;
+    const stepDelay = Math.max(48, Math.min(95, Math.floor(380 / dist)));
+    const sheetDur = Math.max(0.42, Math.min(0.6, 0.56));
+
+    function step() {
+      if (currentSpread === targetSpread) {
+        isAnimatingJump = false;
+        animateSpreadAccents(currentSpread);
+        return;
+      }
+      const sheetIdx = dir > 0 ? currentSpread : currentSpread - 1;
+      currentSpread += dir;
+      updateBookPosition(true);
+      setSheetClassesAndZ(sheetIdx);
+      updateHUD();
+      flipSheetGSAP(sheetIdx, dir > 0, sheetDur);
+      setTimeout(step, stepDelay);
+    }
+    step();
+  }
+
+  /* ==================== INTERACTIVE DRAG & CLICK CORNER (DESKTOP) ==================== */
+  let drag = null;
+
+  function isInteractiveTarget(el) {
+    return Boolean(el.closest("button, a, input, label, .no-flip, .toc-part, .toc-item"));
+  }
+
+  bookStage.addEventListener("pointerdown", (e) => {
+    if (isMobile || e.button !== 0 || isAnimatingJump) return;
+    if (isInteractiveTarget(e.target)) return;
+
+    const faceEl = e.target.closest(".face");
+    if (!faceEl) return;
+
+    const isFront = faceEl.classList.contains("front");
+    const sheetEl = faceEl.closest(".sheet");
+    const sheetIdx = Number(sheetEl.dataset.sheet);
+
+    if (isFront && sheetIdx !== currentSpread) return;
+    if (!isFront && sheetIdx !== currentSpread - 1) return;
+
+    const rect = faceEl.getBoundingClientRect();
+    const relX = (e.clientX - rect.left) / rect.width;
+    const isCorner = Boolean(e.target.closest(".corner-cue"));
+    const isCover = FACES[Number(faceEl.dataset.face)].kind === "cover";
+    const nearEdge = isFront ? relX >= 0.48 : relX <= 0.52;
+    if (!isCorner && !isCover && !nearEdge) return;
+
+    e.preventDefault();
+    if (hasGSAP) gsap.killTweensOf(sheetEl);
+    sheetEl.setPointerCapture(e.pointerId);
+    sheetEl.classList.add("dragging");
+    sheetEl.style.zIndex = "360";
+
+    drag = {
+      pointerId: e.pointerId,
+      sheetEl,
+      sheetIdx,
+      direction: isFront ? "forward" : "backward",
+      startX: e.clientX,
+      pageWidth: rect.width,
+      angle: isFront ? 0 : -180,
+      moved: false,
+      startTime: performance.now()
+    };
+  });
+
+  window.addEventListener("pointermove", (e) => {
+    if (!drag || e.pointerId !== drag.pointerId) return;
+    const dx = e.clientX - drag.startX;
+    if (Math.abs(dx) > 6) drag.moved = true;
+
+    let angle;
+    if (drag.direction === "forward") {
+      const p = hasGSAP
+        ? gsap.utils.clamp(0, 1, -dx / (drag.pageWidth * 1.1))
+        : Math.max(0, Math.min(1, -dx / (drag.pageWidth * 1.1)));
+      angle = -180 * p;
+    } else {
+      const p = hasGSAP
+        ? gsap.utils.clamp(0, 1, dx / (drag.pageWidth * 1.1))
+        : Math.max(0, Math.min(1, dx / (drag.pageWidth * 1.1)));
+      angle = -180 + 180 * p;
+    }
+
+    drag.angle = angle;
+    if (hasGSAP) gsap.set(drag.sheetEl, { rotationY: angle });
+    else drag.sheetEl.style.transform = `rotateY(${angle}deg)`;
+
+    const mid = Math.sin((Math.abs(angle) / 180) * Math.PI);
+    drag.sheetEl.querySelector(".front .turn-shade").style.opacity = (mid * 0.85).toFixed(2);
+    drag.sheetEl.querySelector(".back .turn-shade").style.opacity = (mid * 0.85).toFixed(2);
+  });
+
+  function finishDrag(e) {
+    if (!drag || (e && e.pointerId !== drag.pointerId)) return;
+    const d = drag;
+    drag = null;
+
+    d.sheetEl.classList.remove("dragging");
+    const elapsed = Math.max(1, performance.now() - d.startTime);
+    const dx = e ? e.clientX - d.startX : 0;
+    const velocity = Math.abs(dx) / elapsed;
+
+    let shouldComplete = false;
+    if (!d.moved) {
+      shouldComplete = true;
+    } else if (d.direction === "forward") {
+      shouldComplete = d.angle < -56 || (dx < -35 && velocity > 0.42);
+    } else {
+      shouldComplete = d.angle > -124 || (dx > 35 && velocity > 0.42);
+    }
+
+    const toFlipped = shouldComplete ? (d.direction === "forward") : (d.direction === "backward");
+    if (shouldComplete) {
+      if (d.direction === "forward") currentSpread = Math.min(TOTAL_SHEETS, d.sheetIdx + 1);
+      else currentSpread = Math.max(0, d.sheetIdx);
+    }
+
+    updateBookPosition(true);
+    setSheetClassesAndZ(d.sheetIdx);
+    updateHUD();
+
+    const remainingFrac = Math.abs((toFlipped ? -180 : 0) - d.angle) / 180;
+    const settleDur = Math.max(0.28, 0.65 * remainingFrac);
+    flipSheetGSAP(d.sheetIdx, toFlipped, settleDur, () => {
+      if (shouldComplete) animateSpreadAccents(currentSpread);
+    });
+  }
+
+  window.addEventListener("pointerup", finishDrag);
+  window.addEventListener("pointercancel", finishDrag);
+
+  /* ==================== MOBILE VIEW & GSAP OBSERVER ==================== */
+  function renderMobileFace() {
+    const faceObj = FACES[mobileFaceIndex];
+    const sideClass = mobileFaceIndex % 2 === 0 ? "front" : "back";
+    mobileCard.innerHTML = `<div class="face ${sideClass} ${faceObj.kind !== "cover" ? "paper-face" : ""}">${renderFaceContent(faceObj)}</div>`;
+    updateHUD();
+  }
+
+  function animateMobileTo(newIdx, dir) {
+    const outX = dir === "left" ? -34 : 34;
+    const inX = -outX;
+    if (hasGSAP && !reduceMotion) {
+      gsap.killTweensOf(mobileCard);
+      gsap.to(mobileCard, {
+        x: outX,
+        opacity: 0.15,
+        duration: 0.16,
+        ease: "power2.in",
+        onComplete: () => {
+          mobileFaceIndex = newIdx;
+          renderMobileFace();
+          gsap.fromTo(
+            mobileCard,
+            { x: inX, opacity: 0.15 },
+            { x: 0, opacity: 1, duration: 0.3, ease: "power3.out" }
+          );
+        }
+      });
+    } else {
+      mobileFaceIndex = newIdx;
+      renderMobileFace();
+    }
+  }
+
+  if (hasGSAP && typeof Observer !== "undefined") {
+    Observer.create({
+      target: mobileBook,
+      type: "touch",
+      tolerance: 45,
+      lockAxis: true,
+      onLeft: () => { if (isMobile) goNext(); },
+      onRight: () => { if (isMobile) goPrev(); }
+    });
+  }
+
+  /* ==================== QUIZ INTERACTION & GSAP CELEBRATION ==================== */
+  function refreshQuizFaces(animateResults = false) {
+    [21, 22].forEach((fIdx) => {
+      const faceEl = bookStage.querySelector(`.face[data-face="${fIdx}"]`);
+      if (faceEl) {
+        const faceObj = FACES[fIdx];
+        faceEl.innerHTML =
+          renderFaceContent(faceObj) +
+          '<div class="turn-shade"></div><div class="corner-cue" title="' +
+          (fIdx % 2 === 0 ? "Turn page forward" : "Turn page back") +
+          '"></div>';
+      }
+    });
+    if (isMobile && (mobileFaceIndex === 21 || mobileFaceIndex === 22)) {
+      renderMobileFace();
+    }
+
+    if (animateResults && hasGSAP && !reduceMotion) {
+      const cards = document.querySelectorAll(".q-card");
+      gsap.fromTo(cards, { scale: 0.985 }, { scale: 1, duration: 0.34, stagger: 0.03, ease: "back.out(1.6)" });
+
+      const { score } = computeQuizScore();
+      const scoreEls = document.querySelectorAll(".score-num");
+      const counter = { val: 0 };
+      gsap.to(counter, {
+        val: score,
+        duration: 0.65,
+        ease: "power2.out",
+        onUpdate: () => {
+          scoreEls.forEach((el) => {
+            el.textContent = `Score: ${Math.round(counter.val)} / 10`;
+          });
+        }
+      });
+
+      if (score >= 8) launchGoldSparks();
+    }
+  }
+
+  function launchGoldSparks() {
+    if (!hasGSAP || reduceMotion) return;
+    const colors = ["#d4af6a", "#f5dfa6", "#b52b3b", "#faf6ee", "#7cc9be"];
+    const cx = window.innerWidth * 0.5;
+    const cy = window.innerHeight * 0.52;
+    for (let i = 0; i < 28; i++) {
+      const dot = document.createElement("div");
+      dot.className = "spark";
+      dot.style.background = colors[i % colors.length];
+      dot.style.left = `${cx}px`;
+      dot.style.top = `${cy}px`;
+      sparkLayer.appendChild(dot);
+
+      const angle = gsap.utils.random(0, Math.PI * 2);
+      const dist = gsap.utils.random(90, 260);
+      gsap.fromTo(
+        dot,
+        { x: 0, y: 0, scale: gsap.utils.random(0.6, 1.3), opacity: 1 },
+        {
+          x: Math.cos(angle) * dist,
+          y: Math.sin(angle) * dist - 40,
+          scale: 0,
+          opacity: 0,
+          duration: gsap.utils.random(0.75, 1.25),
+          ease: "power3.out",
+          onComplete: () => dot.remove()
+        }
+      );
+    }
+  }
+
+  /* ==================== EDITORIAL FULL-SCREEN INDEX OVERLAY ==================== */
+  function openIndex() {
+    indexOpen = true;
+    indexOverlay.setAttribute("aria-hidden", "false");
+    if (hasGSAP) {
+      const links = indexSheet.querySelectorAll(".index-link");
+      const tl = gsap.timeline();
+      tl.to(indexOverlay, { autoAlpha: 1, duration: reduceMotion ? 0 : 0.28, ease: "power2.out" })
+        .fromTo(indexSheet, { y: 24, scale: 0.97 }, { y: 0, scale: 1, duration: reduceMotion ? 0 : 0.36, ease: "power3.out" }, "<")
+        .fromTo(links, { y: 10, opacity: 0 }, { y: 0, opacity: 1, duration: reduceMotion ? 0 : 0.28, stagger: 0.018, ease: "power2.out" }, "<0.08");
+    } else {
+      indexOverlay.style.visibility = "visible";
+      indexOverlay.style.opacity = "1";
+    }
+  }
+
+  function closeIndex() {
+    indexOpen = false;
+    indexOverlay.setAttribute("aria-hidden", "true");
+    if (hasGSAP) {
+      gsap.to(indexOverlay, { autoAlpha: 0, duration: reduceMotion ? 0 : 0.22, ease: "power2.in" });
+    } else {
+      indexOverlay.style.visibility = "hidden";
+      indexOverlay.style.opacity = "0";
+    }
+  }
+
+  /* ==================== DELEGATED EVENTS ==================== */
+  document.addEventListener("click", (e) => {
+    const tocTarget = e.target.closest("[data-jump-face]");
+    if (tocTarget) {
+      e.preventDefault();
+      jumpToFace(Number(tocTarget.dataset.jumpFace));
+      return;
+    }
+
+    const indexTarget = e.target.closest("[data-index-face]");
+    if (indexTarget) {
+      e.preventDefault();
+      jumpToFace(Number(indexTarget.dataset.indexFace));
+      return;
+    }
+
+    const qBtn = e.target.closest("[data-quiz-action]");
+    if (qBtn) {
+      e.preventDefault();
+      const action = qBtn.dataset.quizAction;
+      if (action === "check") {
+        quizState.checked = true;
+        refreshQuizFaces(true);
+      } else if (action === "reset") {
+        quizState.answers.fill(null);
+        quizState.checked = false;
+        refreshQuizFaces(false);
+      }
+    }
+  });
+
+  document.addEventListener("change", (e) => {
+    const radio = e.target.closest('.q-opt input[type="radio"]');
+    if (!radio) return;
+    const label = radio.closest(".q-opt");
+    const qIdx = Number(label.dataset.q);
+    const optIdx = Number(label.dataset.opt);
+    quizState.answers[qIdx] = optIdx;
+    const card = label.closest(".q-card");
+    if (card) {
+      card.querySelectorAll(".q-opt").forEach((el) => {
+        el.classList.toggle("selected", Number(el.dataset.opt) === optIdx);
+      });
+    }
+    if (hasGSAP && !reduceMotion) {
+      gsap.fromTo(label, { scale: 0.96 }, { scale: 1, duration: 0.22, ease: "back.out(2)" });
+    }
+  });
+
+  btnPrev.addEventListener("click", goPrev);
+  btnNext.addEventListener("click", goNext);
+  btnCover.addEventListener("click", () => jumpToFace(0));
+  btnIndex.addEventListener("click", openIndex);
+  btnCloseIndex.addEventListener("click", closeIndex);
+  btnQuiz.addEventListener("click", () => jumpToFace(21));
+  indexOverlay.addEventListener("click", (e) => {
+    if (e.target === indexOverlay) closeIndex();
+  });
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && indexOpen) {
+      closeIndex();
+      return;
+    }
+    if (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || indexOpen) return;
+    if (e.key === "ArrowRight") goNext();
+    else if (e.key === "ArrowLeft") goPrev();
+  });
+
+  /* ==================== GSAP QUICKTO CURSOR AMBIENT LIGHT & SUBTLE COVER TILT ==================== */
+  if (hasGSAP) {
+    const glowX = gsap.quickTo("#cursorGlow", "x", { duration: 0.55, ease: "power3.out" });
+    const glowY = gsap.quickTo("#cursorGlow", "y", { duration: 0.55, ease: "power3.out" });
+    const tiltRX = gsap.quickTo(bookTilt, "rotationX", { duration: 0.7, ease: "power3.out" });
+    const tiltRY = gsap.quickTo(bookTilt, "rotationY", { duration: 0.7, ease: "power3.out" });
+
+    window.addEventListener("pointermove", (e) => {
+      if (isMobile || reduceMotion) return;
+      glowX(e.clientX);
+      glowY(e.clientY);
+
+      // Gentle 3D museum plinth tilt when viewing closed cover
+      if ((currentSpread === 0 || currentSpread === TOTAL_SHEETS) && !drag) {
+        const nx = (e.clientX / window.innerWidth - 0.5) * 2;
+        const ny = (e.clientY / window.innerHeight - 0.5) * 2;
+        tiltRX(-ny * 3.2);
+        tiltRY(nx * 4.2);
+      } else {
+        tiltRX(0);
+        tiltRY(0);
+      }
+    });
+  }
+
+  /* ==================== RESPONSIVE SCALING ==================== */
+  function updateLayoutScale() {
+    const nowMobile = window.innerWidth <= 820;
+    if (nowMobile !== isMobile) {
+      isMobile = nowMobile;
+      if (isMobile) {
+        mobileFaceIndex = currentSpread === 0 ? 0 : Math.min(FACES.length - 1, currentSpread * 2 - 1);
+        renderMobileFace();
+      } else {
+        currentSpread = Math.ceil(mobileFaceIndex / 2);
+        syncDesktopState(false);
+      }
+    }
+
+    if (!isMobile) {
+      const availW = window.innerWidth - 48;
+      const availH = window.innerHeight - 192;
+      const bookW = 944;
+      const bookH = 644;
+      const scale = Math.min(1, availW / bookW, availH / bookH);
+      const clamped = Math.max(0.55, scale);
+      bookScaler.style.transform = `scale(${clamped.toFixed(3)})`;
+      bookScaler.style.height = `${Math.round(bookH * clamped)}px`;
+      bookScaler.style.width = `${Math.round(bookW * clamped)}px`;
+    } else {
+      bookScaler.style.transform = "";
+      bookScaler.style.height = "";
+      bookScaler.style.width = "";
+    }
+  }
+
+  window.addEventListener("resize", updateLayoutScale);
+
+  /* ==================== CINEMATIC GSAP OPENING TIMELINE ==================== */
+  function playIntro() {
+    if (!hasGSAP || reduceMotion) return;
+    const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+    tl.from("#topHud", { y: -14, autoAlpha: 0, duration: 0.55 }, 0)
+      .from("#bookTilt, #mobileBook", { y: 24, autoAlpha: 0, duration: 0.72 }, 0.08)
+      .from("#bottomHud", { y: 14, autoAlpha: 0, duration: 0.55 }, 0.22);
+
+    const coverTitle = document.getElementById("coverTitle");
+    const coverRule = document.getElementById("coverRule");
+    if (coverRule) {
+      tl.from(coverRule, { scaleX: 0, duration: 0.65, ease: "power2.inOut" }, 0.28);
+    }
+    if (coverTitle && typeof SplitText !== "undefined") {
+      try {
+        const split = SplitText.create(coverTitle, { type: "words", mask: "words" });
+        tl.from(split.words, { yPercent: 115, duration: 0.7, stagger: 0.09, ease: "power4.out" }, 0.18);
+      } catch (_) {}
+    }
+  }
+
+  /* ==================== INIT ==================== */
+  buildDesktopSheets();
+  renderMobileFace();
+  updateLayoutScale();
+  tweenAtmosphere(0, true);
+  playIntro();
+})();
+</script>
+</body>
+</html>
